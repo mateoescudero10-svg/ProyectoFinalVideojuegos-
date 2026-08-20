@@ -9,5 +9,6 @@ data class Game(
     val platform: String,
     val publisher: String,
     val releaseDate: String,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    val userNote: String? = null
 )

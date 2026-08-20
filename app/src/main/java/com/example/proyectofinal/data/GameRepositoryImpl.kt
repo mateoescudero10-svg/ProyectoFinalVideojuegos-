@@ -49,6 +49,13 @@ class GameRepositoryImpl(
     override suspend fun getGameById(id: Int): Game? {
         return dao.getGameById(id)?.toDomain()
     }
+
+    suspend fun updateGameNote(gameId: Int, note: String) {
+        val game = dao.getGameById(gameId)
+        game?.let {
+            dao.updateGame(it.copy(userNote = note))
+        }
+    }
 }
 
 // Mappers
@@ -61,7 +68,8 @@ fun GameEntity.toDomain() = Game(
     platform = platform,
     publisher = publisher,
     releaseDate = releaseDate,
-    isFavorite = isFavorite
+    isFavorite = isFavorite,
+    userNote = userNote
 )
 
 fun Game.toEntity() = GameEntity(
@@ -73,5 +81,6 @@ fun Game.toEntity() = GameEntity(
     platform = platform,
     publisher = publisher,
     releaseDate = releaseDate,
-    isFavorite = isFavorite
+    isFavorite = isFavorite,
+    userNote = userNote
 )

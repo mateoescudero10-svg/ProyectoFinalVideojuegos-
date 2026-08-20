@@ -68,6 +68,12 @@ class GameViewModel(
             settingsManager.setDarkMode(enabled)
         }
     }
+
+    fun updateGameNote(gameId: Int, note: String) {
+        viewModelScope.launch {
+            repository.updateGameNote(gameId, note)
+        }
+    }
 }
 
 data class GameUiState(

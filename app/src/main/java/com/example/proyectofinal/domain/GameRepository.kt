@@ -9,4 +9,5 @@ interface GameRepository {
     suspend fun refreshGames()
     suspend fun toggleFavorite(game: Game)
     suspend fun getGameById(id: Int): Game?
+    suspend fun updateGameNote(gameId: Int, note: String)
 }

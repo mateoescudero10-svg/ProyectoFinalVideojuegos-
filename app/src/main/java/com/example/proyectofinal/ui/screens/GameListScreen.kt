@@ -22,8 +22,7 @@ import com.example.proyectofinal.ui.viewmodel.GameViewModel
 @Composable
 fun GameListScreen(
     viewModel: GameViewModel,
-    onGameClick: (Int) -> Unit,
-    onSettingsClick: () -> Unit
+    onGameClick: (Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -34,9 +33,6 @@ fun GameListScreen(
                 actions = {
                     IconButton(onClick = { viewModel.refreshGames() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh")
-                    }
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 }
             )

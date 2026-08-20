@@ -19,6 +19,9 @@ class GameViewModel(
     val isDarkMode: StateFlow<Boolean> = settingsManager.isDarkMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val favoriteGames: StateFlow<List<Game>> = repository.getFavoriteGames()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     init {
         loadGames()
     }

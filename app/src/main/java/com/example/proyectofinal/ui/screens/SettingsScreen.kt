@@ -1,8 +1,6 @@
 package com.example.proyectofinal.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -15,21 +13,13 @@ import com.example.proyectofinal.ui.viewmodel.GameViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    viewModel: GameViewModel,
-    onBack: () -> Unit
+    viewModel: GameViewModel
 ) {
     val isDarkMode by viewModel.isDarkMode.collectAsState()
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Ajustes") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
+            TopAppBar(title = { Text("Ajustes") })
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(16.dp)) {

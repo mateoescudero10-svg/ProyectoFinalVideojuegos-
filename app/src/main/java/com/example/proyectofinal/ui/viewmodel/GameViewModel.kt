@@ -2,55 +2,46 @@ package com.example.proyectofinal.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyectofinal.data.preferences.SettingsManager
 import com.example.proyectofinal.domain.GameRepository
 import com.example.proyectofinal.domain.model.Game
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 class GameViewModel(
-    private val repository: GameRepository,
-    private val settingsManager: SettingsManager
+    private val repository: GameRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
-    val isDarkMode: StateFlow<Boolean> = settingsManager.isDarkMode
+    val isDarkMode: StateFlow<Boolean> = repository.observeDarkMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val favoriteGames: StateFlow<List<Game>> = repository.getFavoriteGames()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
-        loadGames()
+        observeGames()
+        refreshGames()
     }
 
-    private fun loadGames() {
+    private fun observeGames() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
             repository.getGames().collect { games ->
-                if (games.isEmpty()) {
-                    refreshGames()
-                } else {
-                    _uiState.update { 
-                        it.copy(
-                            games = games,
-                            isLoading = false
-                        ) 
-                    }
-                }
+                _uiState.update { it.copy(games = games) }
             }
         }
     }
 
     fun refreshGames() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 repository.refreshGames()
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message) }
+                _uiState.update {
+                    it.copy(error = e.message ?: "No se pudo conectar con el servidor")
+                }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -65,7 +56,7 @@ class GameViewModel(
 
     fun toggleDarkMode(enabled: Boolean) {
         viewModelScope.launch {
-            settingsManager.setDarkMode(enabled)
+            repository.setDarkMode(enabled)
         }
     }
 

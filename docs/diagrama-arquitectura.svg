@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura de GameMatch</title>
+  <desc id="desc">Flujo desde las pantallas Jetpack Compose hacia GameViewModel, GameRepository y las fuentes Room, Retrofit y DataStore, con acceso a la cámara mediante permisos.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <style>
+      .title { font: 700 44px Arial, sans-serif; fill: #172033; }
+      .subtitle { font: 400 21px Arial, sans-serif; fill: #526078; }
+      .node-title { font: 700 25px Arial, sans-serif; fill: #172033; }
+      .node-text { font: 400 18px Arial, sans-serif; fill: #435169; }
+      .tag { font: 700 17px Arial, sans-serif; fill: #ffffff; letter-spacing: 1px; }
+      .flow-label { font: 600 17px Arial, sans-serif; fill: #526078; }
+      .arrow { stroke: #475569; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#f6f7fb"/>
+  <text x="800" y="70" text-anchor="middle" class="title">Arquitectura de GameMatch</text>
+  <text x="800" y="106" text-anchor="middle" class="subtitle">MVVM + Repository · Flujo reactivo con corrutinas, Flow y StateFlow</text>
+
+  <g filter="url(#shadow)">
+    <rect x="100" y="160" width="1400" height="135" rx="24" fill="#ffffff"/>
+    <rect x="100" y="160" width="185" height="135" rx="24" fill="#536aa0"/>
+    <text x="192" y="220" text-anchor="middle" class="tag">CAPA UI</text>
+    <text x="192" y="248" text-anchor="middle" class="tag">COMPOSE</text>
+    <text x="340" y="210" class="node-title">Pantallas Jetpack Compose</text>
+    <text x="340" y="246" class="node-text">Inicio y búsqueda · Detalle y reseña · Favoritos · Ajustes</text>
+    <text x="340" y="273" class="node-text">Navigation Compose · LazyColumn · Coil · Material 3</text>
+  </g>
+
+  <path d="M 720 295 L 720 350" class="arrow"/>
+  <text x="746" y="333" class="flow-label">eventos</text>
+  <path d="M 880 350 L 880 295" class="arrow"/>
+  <text x="904" y="333" class="flow-label">estado</text>
+
+  <g filter="url(#shadow)">
+    <rect x="410" y="365" width="780" height="120" rx="24" fill="#e9edfb"/>
+    <rect x="410" y="365" width="190" height="120" rx="24" fill="#6c5aa7"/>
+    <text x="505" y="420" text-anchor="middle" class="tag">VIEWMODEL</text>
+    <text x="650" y="416" class="node-title">GameViewModel</text>
+    <text x="650" y="451" class="node-text">StateFlow · viewModelScope · estados de carga, éxito y error</text>
+  </g>
+
+  <path d="M 800 485 L 800 545" class="arrow"/>
+
+  <g filter="url(#shadow)">
+    <rect x="410" y="560" width="780" height="115" rx="24" fill="#e5f4ef"/>
+    <rect x="410" y="560" width="190" height="115" rx="24" fill="#287b68"/>
+    <text x="505" y="612" text-anchor="middle" class="tag">DOMAIN</text>
+    <text x="650" y="607" class="node-title">GameRepository</text>
+    <text x="650" y="642" class="node-text">Única entrada a los datos · combina fuentes locales y remotas</text>
+  </g>
+
+  <path d="M 560 675 L 365 735" class="arrow"/>
+  <path d="M 800 675 L 800 735" class="arrow"/>
+  <path d="M 1040 675 L 1235 735" class="arrow"/>
+
+  <g filter="url(#shadow)">
+    <rect x="130" y="750" width="420" height="115" rx="22" fill="#ffffff"/>
+    <rect x="130" y="750" width="420" height="12" rx="6" fill="#287b68"/>
+    <text x="340" y="803" text-anchor="middle" class="node-title">Room</text>
+    <text x="340" y="835" text-anchor="middle" class="node-text">Catálogo · favoritos · reseñas</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="590" y="750" width="420" height="115" rx="22" fill="#ffffff"/>
+    <rect x="590" y="750" width="420" height="12" rx="6" fill="#c5682b"/>
+    <text x="800" y="803" text-anchor="middle" class="node-title">Retrofit + FreeToGame API</text>
+    <text x="800" y="835" text-anchor="middle" class="node-text">Catálogo remoto e imágenes por internet</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1050" y="750" width="420" height="115" rx="22" fill="#ffffff"/>
+    <rect x="1050" y="750" width="420" height="12" rx="6" fill="#6c5aa7"/>
+    <text x="1260" y="803" text-anchor="middle" class="node-title">DataStore</text>
+    <text x="1260" y="835" text-anchor="middle" class="node-text">Preferencia persistente de modo oscuro</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1235" y="360" width="265" height="130" rx="22" fill="#fff4e8"/>
+    <text x="1367" y="408" text-anchor="middle" class="node-title">Cámara</text>
+    <text x="1367" y="440" text-anchor="middle" class="node-text">Permiso en ejecución</text>
+    <text x="1367" y="468" text-anchor="middle" class="node-text">Aceptado o rechazado</text>
+  </g>
+  <path d="M 1370 295 L 1370 360" class="arrow"/>
+</svg>

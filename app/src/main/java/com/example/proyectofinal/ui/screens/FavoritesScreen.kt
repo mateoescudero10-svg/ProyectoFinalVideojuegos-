@@ -38,7 +38,7 @@ fun FavoritesScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(favorites) { game ->
+                items(favorites, key = { it.id }) { game ->
                     GameItem(game = game, onClick = { onGameClick(game.id) })
                 }
             }

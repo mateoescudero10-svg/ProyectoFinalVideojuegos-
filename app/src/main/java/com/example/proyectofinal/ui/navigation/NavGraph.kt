@@ -55,10 +55,7 @@ fun NavGraph(
             }
         }
         composable(Screen.Settings.route) {
-            SettingsScreen(
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() }
-            )
+            SettingsScreen(viewModel = viewModel)
         }
     }
 }

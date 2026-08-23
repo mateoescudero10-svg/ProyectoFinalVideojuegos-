@@ -35,9 +35,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         
         val database = AppDatabase.getDatabase(this)
-        val repository = GameRepositoryImpl(database.gameDao(), RetrofitClient.instance)
         val settingsManager = SettingsManager(this)
-        val factory = GameViewModelFactory(repository, settingsManager)
+        val repository = GameRepositoryImpl(database.gameDao(), RetrofitClient.instance, settingsManager)
+        val factory = GameViewModelFactory(repository)
 
         enableEdgeToEdge()
         setContent {

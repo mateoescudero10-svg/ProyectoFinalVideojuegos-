@@ -2,6 +2,7 @@ package com.example.proyectofinal.ui.screens
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import com.example.proyectofinal.ui.viewmodel.GameViewModel
 
@@ -34,6 +36,7 @@ fun GameDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val game = uiState.games.find { it.id == gameId }
     var capturedImage by remember { mutableStateOf<Bitmap?>(null) }
+    var cameraMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     
     var userNote by remember(game?.userNote) { mutableStateOf(game?.userNote ?: "") }
@@ -42,6 +45,7 @@ fun GameDetailScreen(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         capturedImage = bitmap
+        cameraMessage = if (bitmap == null) "No se capturó ninguna foto" else null
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -50,7 +54,15 @@ fun GameDetailScreen(
         if (isGranted) {
             cameraLauncher.launch()
         } else {
-            Toast.makeText(context, "Permiso de cámara denegado", Toast.LENGTH_SHORT).show()
+            cameraMessage = "Permiso de cámara denegado. Puedes concederlo desde los ajustes del dispositivo."
+        }
+    }
+
+    val openCamera = {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            cameraLauncher.launch()
+        } else {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -60,18 +72,31 @@ fun GameDetailScreen(
                 title = { Text(game?.title ?: "Detalle") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
-                    IconButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = "Take Photo")
+                    IconButton(onClick = openCamera, enabled = game != null) {
+                        Icon(Icons.Default.CameraAlt, contentDescription = "Tomar foto")
                     }
                 }
             )
         }
     ) { padding ->
-        game?.let { 
+        if (game == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        Text("No se encontró este juego")
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = viewModel::refreshGames) { Text("Actualizar catálogo") }
+                    }
+                }
+            }
+        } else {
+            game.let {
             Column(
                 modifier = Modifier
                     .padding(padding)
@@ -80,7 +105,7 @@ fun GameDetailScreen(
             ) {
                 AsyncImage(
                     model = it.thumbnailUrl,
-                    contentDescription = null,
+                    contentDescription = "Portada de ${it.title}",
                     modifier = Modifier.fillMaxWidth().height(200.dp),
                     contentScale = ContentScale.Crop
                 )
@@ -94,6 +119,16 @@ fun GameDetailScreen(
                         modifier = Modifier.fillMaxWidth().height(200.dp),
                         contentScale = ContentScale.Crop
                     )
+                }
+
+                cameraMessage?.let { message ->
+                    Spacer(Modifier.height(12.dp))
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text(message, modifier = Modifier.padding(12.dp))
+                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -117,7 +152,7 @@ fun GameDetailScreen(
                                     viewModel.updateGameNote(it.id, userNote)
                                     Toast.makeText(context, "Reseña guardada", Toast.LENGTH_SHORT).show()
                                 }) {
-                                    Icon(Icons.Default.Save, contentDescription = "Save Note")
+                                    Icon(Icons.Default.Save, contentDescription = "Guardar reseña")
                                 }
                             }
                         )
@@ -139,6 +174,7 @@ fun GameDetailScreen(
                 ) {
                     Text(if (it.isFavorite) "Quitar de favoritos" else "Añadir a favoritos")
                 }
+            }
             }
         }
     }

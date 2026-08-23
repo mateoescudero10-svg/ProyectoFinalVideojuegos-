@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.example.proyectofinal.data.local.dao.GameDao
 import com.example.proyectofinal.data.local.entities.GameEntity
 
-@Database(entities = [GameEntity::class], version = 1)
+@Database(entities = [GameEntity::class], version = 1, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
 

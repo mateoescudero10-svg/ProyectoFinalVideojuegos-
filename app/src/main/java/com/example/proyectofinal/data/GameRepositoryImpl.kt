@@ -2,6 +2,7 @@ package com.example.proyectofinal.data
 
 import com.example.proyectofinal.data.local.dao.GameDao
 import com.example.proyectofinal.data.local.entities.GameEntity
+import com.example.proyectofinal.data.preferences.SettingsDataSource
 import com.example.proyectofinal.data.remote.api.GameApiService
 import com.example.proyectofinal.domain.GameRepository
 import com.example.proyectofinal.domain.model.Game
@@ -10,7 +11,8 @@ import kotlinx.coroutines.flow.map
 
 class GameRepositoryImpl(
     private val dao: GameDao,
-    private val api: GameApiService
+    private val api: GameApiService,
+    private val settings: SettingsDataSource
 ) : GameRepository {
 
     override fun getGames(): Flow<List<Game>> = dao.getAllGames().map { entities ->
@@ -21,10 +23,13 @@ class GameRepositoryImpl(
         entities.map { it.toDomain() }
     }
 
+    override fun observeDarkMode(): Flow<Boolean> = settings.isDarkMode
+
     override suspend fun refreshGames() {
-        try {
-            val remoteGames = api.getGames()
-            dao.insertGames(remoteGames.map { dto ->
+        val remoteGames = api.getGames()
+        val localGames = dao.getGamesByIds(remoteGames.map { it.id }).associateBy { it.id }
+        dao.insertGames(remoteGames.map { dto ->
+                val local = localGames[dto.id]
                 GameEntity(
                     id = dto.id,
                     title = dto.title,
@@ -33,13 +38,11 @@ class GameRepositoryImpl(
                     genre = dto.genre,
                     platform = dto.platform,
                     publisher = dto.publisher,
-                    releaseDate = dto.release_date
-                    // isFavorite will default to false or we'd need to preserve it
+                    releaseDate = dto.release_date,
+                    isFavorite = local?.isFavorite ?: false,
+                    userNote = local?.userNote
                 )
             })
-        } catch (e: Exception) {
-            // Handle error
-        }
     }
 
     override suspend fun toggleFavorite(game: Game) {
@@ -50,11 +53,15 @@ class GameRepositoryImpl(
         return dao.getGameById(id)?.toDomain()
     }
 
-    suspend fun updateGameNote(gameId: Int, note: String) {
+    override suspend fun updateGameNote(gameId: Int, note: String) {
         val game = dao.getGameById(gameId)
         game?.let {
-            dao.updateGame(it.copy(userNote = note))
+            dao.updateGame(it.copy(userNote = note.trim().ifBlank { null }))
         }
+    }
+
+    override suspend fun setDarkMode(enabled: Boolean) {
+        settings.setDarkMode(enabled)
     }
 }
 

@@ -1,4 +1,4 @@
-# GameMatch 🎮
+# GameMatch 
 
 Aplicación Android para descubrir videojuegos gratuitos, guardar favoritos, escribir reseñas personales y registrar visualmente una colección mediante la cámara.
 
